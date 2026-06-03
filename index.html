@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Application Portal</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f4f4;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:800px;
+    margin:auto;
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h1,h2{
+    color:#333;
+}
+
+input,textarea{
+    width:100%;
+    padding:10px;
+    margin-top:8px;
+    margin-bottom:15px;
+    border:1px solid #ccc;
+    border-radius:5px;
+    box-sizing:border-box;
+}
+
+button{
+    background:#007bff;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+#message{
+    margin-top:15px;
+    font-weight:bold;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>Software Developer</h1>
+
+<p><strong>Company:</strong> Demo Technologies Pvt Ltd</p>
+<p><strong>Location:</strong> Hyderabad</p>
+<p><strong>Experience:</strong> 0-2 Years</p>
+<p><strong>Skills:</strong> Java, SQL, HTML, CSS</p>
+
+<h2>Apply Now</h2>
+
+<form id="jobForm">
+
+<input type="text" id="fullName" placeholder="Full Name" required>
+
+<input type="email" id="email" placeholder="Email Address" required>
+
+<input type="text" id="phoneNumber" placeholder="Phone Number" required>
+
+<input type="text" id="qualification" placeholder="Qualification" required>
+
+<input type="text" id="experience" placeholder="Years of Experience" required>
+
+<input type="text" id="skills" placeholder="Skills" required>
+
+<textarea id="coverLetter" rows="5" placeholder="Cover Letter" required></textarea>
+
+<button type="submit">Apply Now</button>
+
+</form>
+
+<div id="message"></div>
+
+</div>
+
+<script>
+
+const apiUrl =
+"https://h0klw26lx4.execute-api.ap-south-1.amazonaws.com/prod/apply";
+
+document.getElementById("jobForm")
+.addEventListener("submit", async function(e){
+
+    e.preventDefault();
+
+    const data = {
+        fullName: document.getElementById("fullName").value,
+        email: document.getElementById("email").value,
+        phoneNumber: document.getElementById("phoneNumber").value,
+        qualification: document.getElementById("qualification").value,
+        experience: document.getElementById("experience").value,
+        skills: document.getElementById("skills").value,
+        coverLetter: document.getElementById("coverLetter").value
+    };
+
+    try{
+
+        const response = await fetch(apiUrl,{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        let message = "Application Submitted Successfully";
+
+        if(result.body){
+            const body = JSON.parse(result.body);
+            message += "<br>Application ID: " + body.applicationId;
+        }
+
+        document.getElementById("message").innerHTML = message;
+
+        document.getElementById("jobForm").reset();
+
+    }catch(error){
+
+        document.getElementById("message").innerHTML =
+        "Error submitting application";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
